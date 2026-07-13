@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Comercial BDR</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DC</div>
+        <div>
+          <strong>Dashboard Comercial</strong>
+          <span>Gestão BDR</span>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-item active" data-section="dashboardSection">Dashboard</button>
+        <button class="nav-item" data-section="cadastroSection">Dados semanais</button>
+        <button class="nav-item" data-section="historicoSection">Histórico</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <small>Armazenamento local</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Painel executivo comercial</h1>
+          <p>Acompanhamento semanal de BDR e resultados financeiros.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnExportar" class="button secondary">Exportar CSV</button>
+          <button id="btnBackup" class="button secondary">Backup JSON</button>
+        </div>
+      </header>
+
+      <section id="dashboardSection" class="content-section active">
+        <div class="panel filters-panel">
+          <div class="field">
+            <label for="filtroTipoPeriodo">Visualização</label>
+            <select id="filtroTipoPeriodo">
+              <option value="todos">Todo o período</option>
+              <option value="semana">Por semana</option>
+              <option value="mes">Por mês</option>
+            </select>
+          </div>
+
+          <div class="field" id="grupoFiltroSemana" hidden>
+            <label for="filtroSemana">Semana</label>
+            <input type="week" id="filtroSemana" />
+          </div>
+
+          <div class="field" id="grupoFiltroMes" hidden>
+            <label for="filtroMes">Mês</label>
+            <input type="month" id="filtroMes" />
+          </div>
+
+          <div class="field">
+            <label for="filtroBdr">BDR</label>
+            <select id="filtroBdr">
+              <option value="">Todos</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filtroVendedor">Vendedor</label>
+            <select id="filtroVendedor">
+              <option value="">Todos</option>
+            </select>
+          </div>
+
+          <button id="btnLimparFiltros" class="button ghost">Limpar filtros</button>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span>Atividades totais</span>
+            <strong id="kpiAtividades">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Reuniões agendadas</span>
+            <strong id="kpiAgendadas">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Reuniões ocorridas</span>
+            <strong id="kpiOcorridas">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Propostas geradas</span>
+            <strong id="kpiPropostas">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Valor das propostas</span>
+            <strong id="kpiValorPropostas">R$ 0,00</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Valor fechado</span>
+            <strong id="kpiValorFechado">R$ 0,00</strong>
+          </article>
+          <article class="kpi-card">
+            <span>Taxa de comparecimento</span>
+            <strong id="kpiComparecimento">0%</strong>
+          </article>
+        </div>
+
+        <div class="charts-grid">
+          <article class="panel chart-card chart-wide">
+            <div class="panel-header">
+              <div>
+                <h2>Evolução semanal</h2>
+                <p>Agendadas, ocorridas e propostas por semana.</p>
+              </div>
+            </div>
+            <div class="chart-wrapper tall">
+              <canvas id="chartEvolucao"></canvas>
+            </div>
+          </article>
+
+          <article class="panel chart-card">
+            <div class="panel-header">
+              <div>
+                <h2>Desempenho por BDR</h2>
+                <p>Comparativo de reuniões e propostas.</p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chartBdr"></canvas>
+            </div>
+          </article>
+
+          <article class="panel chart-card">
+            <div class="panel-header">
+              <div>
+                <h2>Resultado financeiro</h2>
+                <p>Propostas geradas versus valor fechado.</p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chartFinanceiro"></canvas>
+            </div>
+          </article>
+
+          <article class="panel chart-card chart-wide">
+            <div class="panel-header">
+              <div>
+                <h2>Funil comercial</h2>
+                <p>Conversão entre reuniões agendadas, ocorridas e propostas.</p>
+              </div>
+            </div>
+            <div class="funnel" id="funilComercial"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="cadastroSection" class="content-section">
+        <div class="panel form-panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="formTitle">Lançar dados semanais</h2>
+              <p>Preencha os indicadores consolidados da semana.</p>
+            </div>
+          </div>
+
+          <form id="formRegistro">
+            <input type="hidden" id="registroId" />
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="data">Data de referência</label>
+                <input type="date" id="data" required />
+              </div>
+
+              <div class="field">
+                <label for="bdr">BDR</label>
+                <select id="bdr" required>
+                  <option value="">Selecione</option>
+                  <option value="Mikaeli Costa">Mikaeli Costa</option>
+                  <option value="Leonardo Gomes">Leonardo Gomes</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="vendedor">Vendedor</label>
+                <select id="vendedor" required>
+                  <option value="">Selecione</option>
+                  <option value="Davi Cruvinel">Davi Cruvinel</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="atividades">Atividades totais</label>
+                <input type="number" id="atividades" min="0" step="1" required />
+              </div>
+
+              <div class="field">
+                <label for="agendadas">Reuniões agendadas</label>
+                <input type="number" id="agendadas" min="0" step="1" required />
+              </div>
+
+              <div class="field">
+                <label for="ocorridas">Reuniões ocorridas</label>
+                <input type="number" id="ocorridas" min="0" step="1" required />
+              </div>
+
+              <div class="field">
+                <label for="propostas">Propostas geradas</label>
+                <input type="number" id="propostas" min="0" step="1" required />
+              </div>
+
+              <div class="field">
+                <label for="valorPropostas">Valor das propostas</label>
+                <input type="number" id="valorPropostas" min="0" step="0.01" required />
+              </div>
+
+              <div class="field">
+                <label for="valorFechado">Valor fechado</label>
+                <input type="number" id="valorFechado" min="0" step="0.01" required />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btnCancelarEdicao" class="button ghost" hidden>Cancelar edição</button>
+              <button type="submit" class="button primary" id="btnSalvar">Salvar registro</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="historicoSection" class="content-section">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Histórico de lançamentos</h2>
+              <p>Edite ou exclua registros já cadastrados.</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Semana</th>
+                  <th>BDR</th>
+                  <th>Vendedor</th>
+                  <th>Atividades</th>
+                  <th>Agendadas</th>
+                  <th>Ocorridas</th>
+                  <th>Propostas</th>
+                  <th>Valor propostas</th>
+                  <th>Valor fechado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaRegistros"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input type="file" id="inputRestaurar" accept=".json" hidden />
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+DASHBOARD COMERCIAL BDR - HTML5
+
+COMO USAR
+1. Extraia a pasta.
+2. Abra o arquivo index.html no Google Chrome ou Microsoft Edge.
+3. Use o menu Dados semanais para cadastrar os números.
+4. Os dados ficam salvos no navegador por meio do localStorage.
+
+FUNCIONALIDADES
+- Cadastro semanal com atividades totais, reuniões e valores.
+- Edição e exclusão.
+- Filtros por semana, mês, BDR e vendedor.
+- Cards executivos.
+- Gráficos de evolução, desempenho por BDR e resultado financeiro.
+- Funil comercial.
+- Exportação CSV.
+- Backup JSON.
+
+IMPORTANTE
+O Chart.js é carregado pela internet. Para os gráficos aparecerem, o computador precisa estar conectado à internet ao abrir a aplicação.
